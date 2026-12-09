@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>云笺 · 视频会话工作台</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="workspace-frame">
+    <header class="workspace-top">
+      <a class="wordmark" href="/" aria-label="返回云笺首页"><span class="brand" data-icon="brand"></span><strong>云笺</strong></a>
+      <label class="search"><span data-icon="search"></span><input id="search" type="search" placeholder="搜索联系人或会话" aria-label="搜索联系人或会话"><kbd>Ctrl K</kbd></label>
+      <button class="icon-button workspace-help" id="help" type="button" title="使用帮助" aria-label="使用帮助"><span data-icon="help"></span></button>
+    </header>
+    <main class="shell">
+      <nav class="rail" aria-label="工作台导航">
+        <div class="profile">
+          <span class="profile-avatar" aria-hidden="true">苒</span>
+          <span><strong>夏苒</strong><small>栖光设计室</small></span>
+        </div>
+        <div class="nav-main">
+          <button class="rail-button current" type="button" data-nav="demo" title="消息" aria-current="page"><span data-icon="chat"></span><span>消息</span></button>
+          <button class="rail-button" type="button" data-filter="person" title="联系人"><span data-icon="contact"></span><span>联系人</span></button>
+          <button class="rail-button" type="button" data-filter="group" title="项目群"><span data-icon="group"></span><span>项目群</span></button>
+          <button class="rail-button" type="button" data-nav="cloud" title="夸克网盘"><span data-icon="cloud"></span><span>网盘文件</span></button>
+          <button class="rail-button" type="button" data-nav="inbox" title="我的收藏"><span data-icon="bookmark"></span><span>我的收藏</span></button>
+        </div>
+        <div class="rail-foot"><span class="status-dot"></span><span id="connection">本机工作台</span></div>
+      </nav>
+      <aside class="sidebar">
+        <button class="feature-banner" id="show-demo" type="button"><strong>影像共享</strong><small>查看会话内播放演示</small></button>
+        <div class="section-title"><h1>消息</h1><button class="icon-button" id="add" type="button" title="添加视频或链接" aria-label="添加视频或链接"><span data-icon="plus"></span></button></div>
+        <div class="filters" aria-label="会话筛选">
+          <button type="button" data-filter="all" aria-pressed="true">全部</button>
+          <button type="button" data-filter="person" aria-pressed="false">联系人</button>
+          <button type="button" data-filter="group" aria-pressed="false">群聊</button>
+        </div>
+        <div id="rooms" class="rooms" aria-label="会话列表"></div>
+      </aside>
+      <section class="main-panel" aria-labelledby="room-title">
+        <header class="topbar">
+          <button class="icon-button mobile-back" id="mobile-contacts" type="button" title="会话列表" aria-label="会话列表"><span data-icon="chat"></span></button>
+          <div id="room-avatar"></div>
+          <div class="topbar-title"><h2 id="room-title"></h2><p id="room-subtitle"></p></div>
+          <div class="topbar-actions">
+            <button class="icon-button" id="toggle-details" type="button" title="会话资料" aria-label="会话资料" aria-expanded="false"><span data-icon="panel"></span></button>
+          </div>
+        </header>
+        <div class="conversation" id="conversation" tabindex="0" aria-label="会话内容"></div>
+        <footer class="composer-wrap">
+          <form id="composer" class="composer">
+            <div class="composer-tools" aria-label="消息工具">
+              <button class="composer-tool" id="attach" type="button" title="添加本地视频"><span data-icon="paperclip"></span>附件</button>
+              <button class="composer-tool" id="insert-link" type="button" title="添加视频链接"><span data-icon="link"></span>链接</button>
+            </div>
+            <textarea id="message" aria-label="添加笔记或视频链接" placeholder="输入消息，或粘贴视频链接…" maxlength="4096" rows="2" required></textarea>
+            <div class="composer-footer"><span>Enter 发送 · Shift + Enter 换行</span><button class="primary" type="submit"><span>发送</span><span data-icon="send"></span></button></div>
+          </form>
+          <p id="feedback" role="status"></p>
+          <input id="files" type="file" accept="video/*,.m4v,.ogv" multiple hidden>
+        </footer>
+      </section>
+      <aside class="details" id="details" aria-label="会话资料"></aside>
+    </main>
+  </div>
+  <dialog id="add-dialog">
+    <form id="add-link">
+      <div class="dialog-title"><h2>添加视频链接</h2><button class="icon-button dialog-close" type="button" aria-label="关闭" data-icon="close"></button></div>
+      <label for="link">视频直链或夸克分享链接</label>
+      <input id="link" placeholder="https://…" required maxlength="4096" autocomplete="off">
+      <p class="muted">视频直链可在会话内播放。夸克分享链接可从原站打开。</p>
+      <div class="dialog-actions"><button id="dialog-file" class="secondary" type="button">选择本地视频</button><button class="primary" type="submit">添加链接</button></div>
+    </form>
+  </dialog>
+  <dialog id="help-dialog">
+    <div class="dialog-title"><h2>工作台帮助</h2><button class="icon-button dialog-close" type="button" aria-label="关闭" data-icon="close"></button></div>
+    <ul>
+      <li>点开会话里的视频卡片可直接播放。</li>
+      <li>在本机配置 OpenList 后，可在「网盘文件」浏览夸克网盘。</li>
+      <li>分享链接卡片保留原站入口。将文件保存到挂载目录后，可回到工作台播放。</li>
+      <li>按 Ctrl / ⌘ + K 可搜索联系人或会话。</li>
+    </ul>
+  </dialog>
+</body>
+</html>
