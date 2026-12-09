@@ -32,18 +32,44 @@ npm start
 
 ## 接入夸克网盘
 
-1. 启动 OpenList，按[夸克驱动文档](https://doc.oplist.org/guide/drivers/quark)把自己的夸克网盘挂载到一个目录，例如 **/夸克**。先确认 OpenList 自己能列出并在线播放测试文件。
-2. 在 OpenList 的存储设置中启用 **Web 代理**和**启用签名**。工作台使用 OpenList 的签名下载地址，在本机把视频流交给浏览器。OpenList 需要能返回视频数据和范围请求。
-3. 把 **.env.example** 复制为 **.env**，然后填写服务地址、可读取该目录的 OpenList 令牌和挂载路径。**.env** 只在 Node.js 服务端读取。
+OpenList 负责连接夸克网盘，云笺负责在会话里展示和播放视频。已经运行 OpenList 的用户可以直接从第 2 步开始。
+
+### 1. 在本机启动 OpenList
+
+启动 Docker Desktop 后，在 PowerShell 或其他终端运行以下命令。容器端口只映射到本机，配置保存在 Docker 卷 `openlist-data`。
+
+~~~sh
+docker run -d --name openlist --restart unless-stopped -p 127.0.0.1:5244:5244 -v openlist-data:/opt/openlist/data openlistteam/openlist:latest
+docker logs openlist
+~~~
+
+从首次启动日志查看 `admin` 的初始密码，打开 [OpenList 管理后台](http://127.0.0.1:5244/@manage) 登录。已有同名容器时，可用 `docker start openlist` 启动。也可以按官方文档直接安装 Windows 版本。 [Docker 安装文档](https://doc.oplist.org/guide/installation/docker) · [Windows 安装文档](https://doc.oplist.org/guide/installation/manual)
+
+### 2. 挂载自己的夸克网盘
+
+1. 在 OpenList 后台进入「存储 → 添加」，选择 **夸克 TV（QuarkTV）**，挂载路径设置为 `/夸克`。
+2. 打开 **Web 代理** 和 **启用签名** 后保存。云笺使用 OpenList 的签名下载地址接收视频数据。
+3. 返回存储列表，用手机夸克 App 扫码并确认。二维码未显示时切换到「表格布局」。扫码后，将这条存储禁用一次，再重新启用。
+4. 打开 [OpenList 首页](http://127.0.0.1:5244/)，进入 `/夸克`，确认能看到文件，并选一个 MP4 试播。 [夸克驱动文档](https://doc.oplist.org/guide/drivers/quark) · [存储通用设置](https://doc.oplist.org/guide/drivers/common)
+
+### 3. 配置云笺并试播
+
+在 OpenList 后台的「设置 → 其他 → 令牌」复制 OpenList 令牌。把项目根目录的 `.env.example` **复制**为 `.env`，编辑为下面的格式。`OPENLIST_ROOT` 要与上一步设置的挂载路径一致。 [OpenList 令牌文档](https://doc.oplist.org/configuration/other#token)
 
 ~~~dotenv
 PORT=4173
 OPENLIST_URL=http://127.0.0.1:5244
-OPENLIST_TOKEN=替换为你的 OpenList 令牌
+OPENLIST_TOKEN=YOUR_OPENLIST_TOKEN
 OPENLIST_ROOT=/夸克
 ~~~
 
-重启工作台，打开「夸克网盘」会话。在配置路径下浏览目录，点击视频消息即可播放。若目录能列出但视频打不开，先检查 OpenList 的代理、签名和文件权限。
+把 `YOUR_OPENLIST_TOKEN` 替换为实际令牌即可。真实令牌只放在本机的 `.env` 中，Git 会忽略该文件。修改后重启 `npm start`，打开 [云笺](http://127.0.0.1:4173/)，从左侧「网盘文件」进入夸克目录并点击视频卡片。
+
+### 常见问题
+
+- **云笺仍显示需要连接夸克**。确认文件名是 `.env`，文件在项目根目录，并且修改后重启了云笺。
+- **无法读取目录**。先确认 OpenList 首页能打开该目录，再核对服务地址、令牌和挂载路径。
+- **有文件但播放失败**。在 OpenList 试播同一文件，再检查存储的 Web 代理、签名和文件权限。也可以用 H.264 编码的 MP4 排查浏览器格式兼容性。
 
 ## 片源支持
 
